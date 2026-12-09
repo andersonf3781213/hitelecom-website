@@ -1,0 +1,127 @@
+---
+import ControllerHero from './ControllerHero.astro';
+import ControllerProductImage from './ControllerProductImage.astro';
+import type { ControllerImageKey } from './media';
+import translations from '../../data/controller-catalog.json';
+import '../../styles/controller-catalog-base.css';
+import '../../styles/controller-media.css';
+
+interface Props {
+  locale?: keyof typeof translations;
+}
+
+const prefix = Astro.url.pathname.split('/')[1];
+const inferredLocale = prefix in translations
+  ? (prefix as keyof typeof translations)
+  : 'en';
+const { locale = inferredLocale } = Astro.props;
+const copy = translations[locale];
+---
+
+<!-- BaseLayout supplies the page's single main landmark. -->
+<div class="pclone station-catalog-page" data-station-catalog data-category="257">
+  <ControllerHero
+    title={copy.title}
+    hd20Alt={copy.cards[0].alt}
+    hr10Alt={copy.cards[2].alt}
+  />
+
+  <div id="cate" class="catalog-anchor"></div>
+  <nav class="pro_1 pro_1_ser" aria-label={copy.categoryNav.label}>
+    <div class="indexmid pro_1_mid">
+      <ul>
+        {copy.categoryNav.items.map((item) => (
+          <li>
+            <a class:list={['css3', { on: item.current === 'page' }]}
+              href={item.href} aria-current={item.current === 'page' ? 'page' : undefined}>
+              {item.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <label class="catalog-sr-only" for="station-category-switch">
+        {copy.categoryNav.switchLabel}
+      </label>
+      <select id="station-category-switch" data-category-switch
+        aria-label={copy.categoryNav.switchAriaLabel}>
+        {copy.categoryNav.options.map((option) => (
+          <option value={option.value} selected={option.selected}>{option.text}</option>
+        ))}
+      </select>
+    </div>
+  </nav>
+
+  <section class="pro_2">
+    <div class="indexmid pro_2_mid">
+      <aside class="pro_2_mid_left" aria-label={copy.aside.label}>
+        <div class="pro_2_mid_left_mid">
+          <form class="catalog-search" action="#cate" data-station-search role="search">
+            <label class="catalog-sr-only" for="station-keyword">{copy.search.label}</label>
+            <input id="station-keyword" data-station-keyword name="keyword" type="search"
+              placeholder={copy.search.placeholder} aria-label={copy.search.ariaLabel}
+              autocomplete="off" />
+            <button type="submit" aria-label={copy.search.buttonAriaLabel}
+              title={copy.search.buttonTitle}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="10" cy="10" r="6.5"></circle>
+                <path d="m15 15 5 5"></path>
+              </svg>
+            </button>
+          </form>
+          <nav class="pro_2_mid_left_mid_2" aria-label={copy.aside.navLabel}>
+            <ul>
+              <li><a class="css3 on" href={copy.aside.all.href}
+                aria-current="page">{copy.aside.all.text}</a></li>
+              <li>
+                <a class="css3" href={copy.aside.parent.href}>{copy.aside.parent.text}</a>
+                <ul class="sub-prods">
+                  {copy.aside.children.map((item) => (
+                    <li><a href={item.href}>{item.text}</a></li>
+                  ))}
+                </ul>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </aside>
+
+      <div class="pro_2_mid_right">
+        <p class="catalog-count catalog-sr-only" role="status" aria-live="polite"
+          data-result-count data-count-template={copy.status.template}>{copy.status.text}</p>
+        <div class="pro_2_mid_right_2 sensor-catalog">
+          <ul>
+            {copy.cards.map((card) => (
+              <li data-station-card data-model={card.model} data-name={card.dataName}>
+                <a href={card.href}>
+                  <div class="pro_2_mid_right_1_mid">
+                    <div class="pro_2_mid_right_1_mid_1">
+                      <ControllerProductImage image={card.model as ControllerImageKey} alt={card.alt} />
+                    </div>
+                    <div class="pro_2_mid_right_1_mid_2">
+                      <div class="pro_2_mid_right_1_mid_2_mid">
+                        <h2 class="pro_2_mid_right_1_mid_2_1">{card.title}</h2>
+                        <p class="pro_2_mid_right_1_mid_2_2">{card.subtitle}</p>
+                        <div class="pro_2_mid_right_1_mid_2_3" aria-hidden="true">
+                          <span class="css3"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="catalog-empty" data-station-empty hidden>
+          <p>{copy.empty.text}</p>
+          <button type="button" data-station-reset>{copy.empty.reset}</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import './catalog-interactions';
+</script>

@@ -1,0 +1,37 @@
+---
+import {
+  controllerImages,
+  controllerAssetRoot,
+  productSrcSet,
+  type ControllerImageKey,
+} from './media';
+
+interface Props {
+  image: ControllerImageKey;
+  alt: string;
+  sizes?: string;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
+
+const {
+  image,
+  alt,
+  sizes = '(max-width: 640px) calc(100vw - 76px), (max-width: 950px) calc(50vw - 60px), (max-width: 1200px) calc(46.875vw - 171px), (max-width: 1680px) calc(44vw - 198px), calc(37.5vw - 198px)',
+  loading = 'lazy',
+  fetchpriority = 'auto',
+} = Astro.props;
+const asset = controllerImages[image];
+---
+
+<img
+  src={`${controllerAssetRoot}${asset.file}-640.webp`}
+  srcset={productSrcSet(asset.file)}
+  sizes={sizes}
+  width={asset.width}
+  height={asset.height}
+  alt={alt}
+  loading={loading}
+  fetchpriority={fetchpriority}
+  decoding="async"
+/>

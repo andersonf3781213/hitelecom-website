@@ -1,0 +1,57 @@
+---
+import ControllerProductImage from './ControllerProductImage.astro';
+import { controllerAssetRoot } from './media';
+
+interface Props {
+  title: string;
+  hd20Alt: string;
+  hr10Alt: string;
+}
+
+const { title, hd20Alt, hr10Alt } = Astro.props;
+const backgroundSrcSet = [640, 960, 1440, 1920]
+  .map((width) => `${controllerAssetRoot}sensor-hero-background-${width}.webp ${width}w`)
+  .join(', ');
+---
+
+<section class="controller-hero" aria-labelledby="controller-catalog-title">
+  <img
+    class="controller-hero-background"
+    src={`${controllerAssetRoot}sensor-hero-background-1440.webp`}
+    srcset={backgroundSrcSet}
+    sizes="100vw"
+    width="1920"
+    height="1090"
+    alt=""
+    loading="eager"
+    fetchpriority="auto"
+    decoding="async"
+  />
+  <div class="indexmid controller-hero-inner">
+    <div class="controller-hero-copy">
+      <h1 id="controller-catalog-title">{title}</h1>
+      <p>HD20 Series / HR-10</p>
+    </div>
+    <div class="controller-hero-products">
+      <figure>
+        <ControllerProductImage
+          image="HD20-2000"
+          alt={hd20Alt}
+          sizes="(max-width: 640px) 45vw, (max-width: 950px) 23vw, 24vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <figcaption>HD20</figcaption>
+      </figure>
+      <figure>
+        <ControllerProductImage
+          image="HR10"
+          alt={hr10Alt}
+          sizes="(max-width: 640px) 45vw, (max-width: 950px) 23vw, 24vw"
+          loading="eager"
+        />
+        <figcaption>HR-10</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
