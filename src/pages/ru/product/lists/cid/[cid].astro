@@ -5,6 +5,7 @@
  */
 import BaseLayout from '../../../../../layouts/BaseLayout.astro';
 import ProductShell from '../../../../../components/product/ProductShell.astro';
+import GatewayHero from '../../../../../components/gateways/GatewayHero.astro';
 import CategoryTabs from '../../../../../components/product/CategoryTabs.astro';
 import ListSidebar from '../../../../../components/product/ListSidebar.astro';
 import SensorCatalogLayout from '../../../../../components/catalog/SensorCatalogLayout.astro';
@@ -35,7 +36,7 @@ const pageDesc = subLabel
   ? `Hitelecom ${subLabel.toLowerCase()} products: outdoor 4G and NB-IoT industrial IoT sensor terminals with IoT cloud integration, OEM/ODM supported.`
   : `Hitelecom ${tabLabel}: industrial IoT sensor terminals, outdoor 4G & NB-IoT connectivity, IoT cloud integration and OEM/ODM customization.`;
 const seoOverride = listSeo.ru[cid];
-const banner = await optimizedSrc(page.bannerImg, { width: 1920 });
+const banner = cid === '258' ? undefined : await optimizedSrc(page.bannerImg, { width: 1920 });
 // 侧栏用：各子分类 → 其产品（传感器名称，直达详情页）
 const enLists = adaptedLists;
 const sideProds = Object.fromEntries(
@@ -61,20 +62,26 @@ const listLd = itemListLd(
 <BaseLayout locale="ru" preloadImage={banner} title={seoOverride?.title ?? pageTitle} description={seoOverride?.desc ?? pageDesc}>
   <ProductShell>
     <script slot="head" type="application/ld+json" set:html={JSON.stringify([bcLd, listLd])} />
-    <h1 class="sr-only">{subLabel ?? tabLabel}</h1>
-    {/* 内页横幅（纯图片，与原站一致无文字） */}
-    <div class="clearfix nybanner">
-      <div class="nybanner_img" style={`background-image:url(${banner});background-position:center top;`}></div>
-      <div class="nybanner_jj">
-        <div class="cell_mid"><div class="cell_h"><div class="indexmid">
-          <div class="nybanner_jj_mid">
-            <div class="nybanner_jj_mid_1 reveal"></div>
-            <div class="nybanner_jj_mid_2 reveal"></div>
-          </div>
-        </div></div></div>
+    {cid === '258' ? (
+      <GatewayHero locale="ru" />
+    ) : (
+      <>
+      <h1 class="sr-only">{subLabel ?? tabLabel}</h1>
+      {/* 内页横幅（纯图片，与原站一致无文字） */}
+      <div class="clearfix nybanner">
+        <div class="nybanner_img" style={`background-image:url(${banner});background-position:center top;`}></div>
+        <div class="nybanner_jj">
+          <div class="cell_mid"><div class="cell_h"><div class="indexmid">
+            <div class="nybanner_jj_mid">
+              <div class="nybanner_jj_mid_1 reveal"></div>
+              <div class="nybanner_jj_mid_2 reveal"></div>
+            </div>
+          </div></div></div>
+        </div>
+        <div id="cate"></div>
       </div>
-      <div id="cate"></div>
-    </div>
+      </>
+    )}
 
     <CategoryTabs locale="ru" active={parent} />
 

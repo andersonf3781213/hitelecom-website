@@ -1,0 +1,49 @@
+---
+import CatalogFamilyHero from '../shared/CatalogFamilyHero.astro';
+import translations from '../../data/gateway-hero.json';
+import { gatewayImages, type GatewayImageKey } from './media';
+
+interface Props {
+  locale?: keyof typeof translations;
+}
+
+const prefix = Astro.url.pathname.split('/')[1];
+const inferredLocale = prefix in translations
+  ? (prefix as keyof typeof translations)
+  : 'en';
+const { locale = inferredLocale } = Astro.props;
+const copy = translations[locale];
+---
+
+<CatalogFamilyHero
+  title={copy.title}
+  subtitle="H66 / H68"
+  headingId="gateway-catalog-title"
+  productCount={copy.products.length}
+>
+  {copy.products.map((product) => {
+    const media = gatewayImages[product.model as GatewayImageKey];
+    return (
+      <figure data-product-model={product.model}>
+        <figcaption>
+          {product.model}
+          <span class="catalog-family-hero-product-name">{product.label}</span>
+        </figcaption>
+        <div class="catalog-family-hero-product-visual">
+          <img
+            src={media.src}
+            srcset={media.srcset}
+            sizes="(max-width: 640px) calc(50vw - 56px), 18vw"
+            width={media.width}
+            height={media.height}
+            alt={product.alt}
+            loading="eager"
+            fetchpriority="auto"
+            decoding="async"
+          />
+        </div>
+      </figure>
+    );
+  })}
+</CatalogFamilyHero>
+<div id="cate" class="gateway-catalog-anchor"></div>

@@ -5,6 +5,7 @@
  */
 import BaseLayout from '../../../../../layouts/BaseLayout.astro';
 import ProductShell from '../../../../../components/product/ProductShell.astro';
+import GatewayHero from '../../../../../components/gateways/GatewayHero.astro';
 import CategoryTabs from '../../../../../components/product/CategoryTabs.astro';
 import ListSidebar from '../../../../../components/product/ListSidebar.astro';
 import SensorCatalogLayout from '../../../../../components/catalog/SensorCatalogLayout.astro';
@@ -35,7 +36,7 @@ const pageDesc = subLabel
   ? `Productos de ${subLabel.toLowerCase()} de Hitelecom: terminales de sensores IoT industriales 4G y NB-IoT para exteriores con integración de nube IoT, OEM/ODM disponible.`
   : `Hitelecom ${tabLabel}: terminales de sensores IoT industriales, conectividad 4G y NB-IoT para exteriores, integración de nube IoT y personalización OEM/ODM.`;
 const seoOverride = listSeo.es[cid];
-const banner = await optimizedSrc(page.bannerImg, { width: 1920 });
+const banner = cid === '258' ? undefined : await optimizedSrc(page.bannerImg, { width: 1920 });
 // 侧栏用：各子分类 → 其产品（传感器名称，直达详情页）
 const enLists = adaptedLists;
 const sideProds = Object.fromEntries(
@@ -61,20 +62,26 @@ const listLd = itemListLd(
 <BaseLayout locale="es" preloadImage={banner} title={seoOverride?.title ?? pageTitle} description={seoOverride?.desc ?? pageDesc}>
   <ProductShell>
     <script slot="head" type="application/ld+json" set:html={JSON.stringify([bcLd, listLd])} />
-    <h1 class="sr-only">{cid === '274' ? 'Estación hidrológica' : cid === '275' ? 'Estación meteorológica' : (subLabel ?? tabLabel)}</h1>
-    {/* 内页横幅（纯图片，与原站一致无文字） */}
-    <div class="clearfix nybanner">
-      <div class="nybanner_img" style={`background-image:url(${banner});background-position:center top;`}></div>
-      <div class="nybanner_jj">
-        <div class="cell_mid"><div class="cell_h"><div class="indexmid">
-          <div class="nybanner_jj_mid">
-            <div class="nybanner_jj_mid_1 reveal"></div>
-            <div class="nybanner_jj_mid_2 reveal"></div>
-          </div>
-        </div></div></div>
+    {cid === '258' ? (
+      <GatewayHero locale="es" />
+    ) : (
+      <>
+      <h1 class="sr-only">{cid === '274' ? 'Estación hidrológica' : cid === '275' ? 'Estación meteorológica' : (subLabel ?? tabLabel)}</h1>
+      {/* 内页横幅（纯图片，与原站一致无文字） */}
+      <div class="clearfix nybanner">
+        <div class="nybanner_img" style={`background-image:url(${banner});background-position:center top;`}></div>
+        <div class="nybanner_jj">
+          <div class="cell_mid"><div class="cell_h"><div class="indexmid">
+            <div class="nybanner_jj_mid">
+              <div class="nybanner_jj_mid_1 reveal"></div>
+              <div class="nybanner_jj_mid_2 reveal"></div>
+            </div>
+          </div></div></div>
+        </div>
+        <div id="cate"></div>
       </div>
-      <div id="cate"></div>
-    </div>
+      </>
+    )}
 
     <CategoryTabs locale="es" active={parent} />
 

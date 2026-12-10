@@ -1,0 +1,40 @@
+---
+import '../../styles/catalog-family-hero.css';
+
+interface Props {
+  title: string;
+  subtitle: string;
+  headingId: string;
+  productCount: number;
+}
+
+const { title, subtitle, headingId, productCount } = Astro.props;
+const backgroundRoot = '/assets/controllers-20261210/';
+const backgroundSrcSet = [640, 960, 1440, 1738]
+  .map((width) => `${backgroundRoot}controller-sky-clouds-${width}.webp ${width}w`)
+  .join(', ');
+---
+
+<section class="catalog-family-hero" data-product-count={productCount} aria-labelledby={headingId}>
+  <img
+    class="catalog-family-hero-background"
+    src={`${backgroundRoot}controller-sky-clouds-1440.webp`}
+    srcset={backgroundSrcSet}
+    sizes="100vw"
+    width="1738"
+    height="905"
+    alt=""
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+  />
+  <div class="catalog-family-hero-inner">
+    <div class="catalog-family-hero-copy">
+      <h1 id={headingId}>{title}</h1>
+      <p>{subtitle}</p>
+    </div>
+    <div class="catalog-family-hero-products">
+      <slot />
+    </div>
+  </div>
+</section>
