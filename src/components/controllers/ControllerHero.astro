@@ -1,27 +1,27 @@
 ---
 import ControllerProductImage from './ControllerProductImage.astro';
-import { controllerAssetRoot } from './media';
+import type { ControllerImageKey } from './media';
 
 interface Props {
   title: string;
-  hd20Alt: string;
-  hr10Alt: string;
+  products: Array<{ model: string; alt: string }>;
 }
 
-const { title, hd20Alt, hr10Alt } = Astro.props;
-const backgroundSrcSet = [640, 960, 1440, 1920]
-  .map((width) => `${controllerAssetRoot}sensor-hero-background-${width}.webp ${width}w`)
+const { title, products } = Astro.props;
+const backgroundRoot = '/assets/controllers-20261210/';
+const backgroundSrcSet = [640, 960, 1440, 1738]
+  .map((width) => `${backgroundRoot}controller-sky-clouds-${width}.webp ${width}w`)
   .join(', ');
 ---
 
 <section class="controller-hero" aria-labelledby="controller-catalog-title">
   <img
     class="controller-hero-background"
-    src={`${controllerAssetRoot}sensor-hero-background-1440.webp`}
+    src={`${backgroundRoot}controller-sky-clouds-1440.webp`}
     srcset={backgroundSrcSet}
     sizes="100vw"
-    width="1920"
-    height="1090"
+    width="1738"
+    height="905"
     alt=""
     loading="eager"
     fetchpriority="auto"
@@ -33,25 +33,20 @@ const backgroundSrcSet = [640, 960, 1440, 1920]
       <p>HD20 Series / HR-10</p>
     </div>
     <div class="controller-hero-products">
-      <figure>
-        <ControllerProductImage
-          image="HD20-2000"
-          alt={hd20Alt}
-          sizes="(max-width: 640px) 45vw, (max-width: 950px) 23vw, 24vw"
-          loading="eager"
-          fetchpriority="high"
-        />
-        <figcaption>HD20</figcaption>
-      </figure>
-      <figure>
-        <ControllerProductImage
-          image="HR10"
-          alt={hr10Alt}
-          sizes="(max-width: 640px) 45vw, (max-width: 950px) 23vw, 24vw"
-          loading="eager"
-        />
-        <figcaption>HR-10</figcaption>
-      </figure>
+      {products.map((product, index) => (
+        <figure data-controller-model={product.model}>
+          <figcaption>{product.model === 'HR10' ? 'HR-10' : product.model}</figcaption>
+          <div class="controller-hero-product-visual">
+            <ControllerProductImage
+              image={product.model as ControllerImageKey}
+              alt={product.alt}
+              sizes="(max-width: 640px) calc(50vw - 44px), (max-width: 950px) 18vw, 18vw"
+              loading="eager"
+              fetchpriority={index === 0 ? 'high' : 'auto'}
+            />
+          </div>
+        </figure>
+      ))}
     </div>
   </div>
 </section>
