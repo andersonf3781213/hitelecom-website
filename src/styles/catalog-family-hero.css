@@ -12,6 +12,7 @@
 }
 
 .pclone .catalog-family-hero {
+  --catalog-hero-single-row-height: min(55vh, 560px);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -73,7 +74,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  height: min(55vh, 560px);
+  height: var(--catalog-hero-single-row-height);
   padding: 38px 20px 30px;
   border: 1px solid rgb(255 255 255 / 12%);
   border-radius: 22px;
@@ -125,6 +126,7 @@
 
 @media (width <= 640px) {
   .pclone .catalog-family-hero {
+    --catalog-hero-single-row-height: calc(100vh - 256px);
     padding: 96px 0 32px;
   }
 
@@ -148,7 +150,7 @@
   }
 
   .pclone .catalog-family-hero-products figure {
-    height: calc((100vh - 256px) / 2);
+    height: calc(var(--catalog-hero-single-row-height) / 2);
     padding: 18px 12px 14px;
     border-radius: 16px;
   }
@@ -170,6 +172,7 @@
 
 @media (width > 640px) and (height <= 600px) {
   .pclone .catalog-family-hero {
+    --catalog-hero-single-row-height: calc(100vh - 180px);
     padding: 88px 0 20px;
   }
 
@@ -187,7 +190,6 @@
   }
 
   .pclone .catalog-family-hero-products figure {
-    height: calc(100vh - 180px);
     padding: 16px 12px;
   }
 
@@ -226,7 +228,7 @@
   }
 
   .pclone .catalog-family-hero[data-product-count="2"] .catalog-family-hero-products figure {
-    height: calc(100vh - 256px);
+    height: var(--catalog-hero-single-row-height);
   }
 
   .pclone .catalog-family-hero .catalog-family-hero-product-name {
