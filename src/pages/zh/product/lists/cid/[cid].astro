@@ -5,6 +5,7 @@
 import BaseLayout from '../../../../../layouts/BaseLayout.astro';
 import ProductShell from '../../../../../components/product/ProductShell.astro';
 import GatewayHero from '../../../../../components/gateways/GatewayHero.astro';
+import SensorHero from '../../../../../components/sensors/SensorHero.astro';
 import CategoryTabs from '../../../../../components/product/CategoryTabs.astro';
 import ListSidebar from '../../../../../components/product/ListSidebar.astro';
 import SensorCatalogLayout from '../../../../../components/catalog/SensorCatalogLayout.astro';
@@ -35,7 +36,17 @@ const pageDesc = subLabel
   ? `宏太通信${subLabel}产品：户外4G与NB-IoT工业物联网传感终端，支持宏太云接入与OEM/ODM定制。`
   : `宏太通信${tabLabel}：工业物联网传感终端，户外4G与NB-IoT通信，支持宏太云接入与OEM/ODM定制。`;
 const seoOverride = listSeo.zh[cid];
-const banner = cid === '258' ? undefined : await optimizedSrc(page.bannerImg, { width: 1920 });
+
+// V164：Sensors HERO 轮播使用与下方目录相同的完整产品数组（分页/筛选之前）
+const heroProducts = cid === '261' ? await Promise.all(page.products.filter((p) => p.id).map(async (p) => ({
+  title: p.name,
+  href: p.url || p.href || l(productPath(p.id), 'zh'),
+  alt: p.name,
+  image: /^\/|^https?:\/\//.test(p.img)
+    ? { src: p.img }
+    : { src: await optimizedSrc(p.img, { width: 400 }) },
+}))) : [];
+const banner = ['258', '261'].includes(cid) ? undefined : await optimizedSrc(page.bannerImg, { width: 1920 });
 // 侧栏用：各子分类 → 其产品（传感器名称，直达详情页）
 const zhLists = adaptedLists;
 const sideProds = Object.fromEntries(
@@ -61,7 +72,9 @@ const listLd = itemListLd(
 <BaseLayout locale="zh" preloadImage={banner} title={seoOverride?.title ?? pageTitle} description={seoOverride?.desc ?? pageDesc}>
   <ProductShell>
     <script slot="head" type="application/ld+json" set:html={JSON.stringify([bcLd, listLd])} />
-    {cid === '258' ? (
+    {cid === '261' ? (
+      <SensorHero products={heroProducts} locale="zh" />
+    ) : cid === '258' ? (
       <GatewayHero locale="zh" />
     ) : (
       <>

@@ -6,9 +6,10 @@ interface Props {
   subtitle: string;
   headingId: string;
   productCount: number;
+  carouselLabel?: string;
 }
 
-const { title, subtitle, headingId, productCount } = Astro.props;
+const { title, subtitle, headingId, productCount, carouselLabel } = Astro.props;
 const backgroundRoot = '/assets/controllers-20261210/';
 const backgroundSrcSet = [640, 960, 1440, 1738]
   .map((width) => `${backgroundRoot}controller-sky-clouds-${width}.webp ${width}w`)
@@ -33,8 +34,15 @@ const backgroundSrcSet = [640, 960, 1440, 1738]
       <h1 id={headingId}>{title}</h1>
       <p>{subtitle}</p>
     </div>
-    <div class="catalog-family-hero-products">
+    <div
+      class="catalog-family-hero-products"
+      id={carouselLabel ? `${headingId}-products` : undefined}
+      role={carouselLabel ? 'region' : undefined}
+      aria-label={carouselLabel}
+      tabindex={carouselLabel ? 0 : undefined}
+    >
       <slot />
     </div>
+    <slot name="controls" />
   </div>
 </section>

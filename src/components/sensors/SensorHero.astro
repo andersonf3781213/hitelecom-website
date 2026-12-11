@@ -1,0 +1,101 @@
+---
+import CatalogFamilyHero from '../shared/CatalogFamilyHero.astro';
+import '../../styles/sensor-hero.css';
+import translations from '../../data/sensor-hero.json';
+import { getSensorHeroMedia } from './media';
+import type { SensorHeroProduct } from './types';
+
+interface Props {
+  products: readonly SensorHeroProduct[];
+  locale?: keyof typeof translations;
+}
+
+const prefix = Astro.url.pathname.split('/')[1];
+const inferredLocale = Object.hasOwn(translations, prefix)
+  ? (prefix as keyof typeof translations)
+  : 'en';
+const { products, locale = inferredLocale } = Astro.props;
+const copy = translations[locale];
+const featuredSlugs = new Map(
+  [
+    'liquid-level-sensor', 'soil-moisture-sensor', 'pressure-sensor',
+    'air-quality-sensor', 'temperature-sensor', 'radar-distance-sensor',
+  ].map((slug, index) => [slug, index]),
+);
+const rank = (href: string) => {
+  const slug = href.split(/[?#]/, 1)[0].split('/').filter(Boolean).at(-1) ?? '';
+  return featuredSlugs.get(slug) ?? featuredSlugs.size;
+};
+const featured = [...products].sort((a, b) => rank(a.href) - rank(b.href));
+const tailThree = (3 - featured.length % 3) % 3;
+const tailTwo = (2 - featured.length % 2) % 2;
+---
+
+<CatalogFamilyHero
+  title={copy.title}
+  subtitle="NB-IoT · 4G LTE · LoRa"
+  headingId="sensor-catalog-title"
+  productCount={featured.length}
+  carouselLabel={copy.controls.label}
+>
+  {featured.map((product, index) => {
+    const media = getSensorHeroMedia(product.href) ?? product.image;
+    const captionId = `sensor-hero-title-${index}`;
+    return (
+      <figure>
+        <figcaption id={captionId}>{product.title}</figcaption>
+        <a
+          class="catalog-family-hero-product-visual"
+          href={product.href}
+          aria-labelledby={captionId}
+        >
+          <img
+            src={media.src}
+            srcset={media.srcset}
+            sizes={media.srcset ? '(min-width: 641px) and (max-height: 600px) 14vw, (max-width: 640px) calc(100vw - 136px), (max-width: 1100px) 38vw, 26vw' : undefined}
+            width={media.width}
+            height={media.height}
+            alt={product.alt ?? product.title}
+            loading={index < 3 ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        </a>
+      </figure>
+    );
+  })}
+  {featured.length > 1 && (tailThree > 0 || tailTwo > 0) &&
+    <div
+      class="sensor-hero-end-space"
+      aria-hidden="true"
+      data-fill-three={tailThree > 0 ? '' : undefined}
+      data-fill-two={tailTwo > 0 ? '' : undefined}
+      style={{ '--tail-three': tailThree, '--tail-two': tailTwo }}
+    />
+  }
+  <div slot="controls" class="sensor-hero-controls" role="group" aria-label={copy.controls.label} hidden>
+    <button type="button" data-sensor-previous aria-label={copy.controls.previous} aria-controls="sensor-catalog-title-products" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+    </button>
+    <button
+      type="button"
+      data-sensor-rotation
+      data-pause-label={copy.controls.pause}
+      data-play-label={copy.controls.play}
+      aria-label={copy.controls.pause}
+      aria-controls="sensor-catalog-title-products"
+    >
+      <svg class="sensor-pause-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5v14m6-14v14" /></svg>
+      <svg class="sensor-play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 5 10 7-10 7z" /></svg>
+    </button>
+    <button type="button" data-sensor-next aria-label={copy.controls.next} aria-controls="sensor-catalog-title-products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
+    </button>
+  </div>
+</CatalogFamilyHero>
+<div id="cate" class="sensor-catalog-anchor"></div>
+
+<script>
+  import { initSensorHero } from './sensor-hero-interactions';
+  initSensorHero();
+  document.addEventListener('astro:page-load', initSensorHero);
+</script>
